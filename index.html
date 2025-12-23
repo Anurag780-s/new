@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>For You ❤️</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&display=swap');
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+
+html,body{
+  margin:0;
+  padding:0;
+  width:100%;
+  height:100dvh;
+  font-family:'Comfortaa', cursive;
+  background:radial-gradient(circle at center,#1a0b1a 0%,#000 100%);
+  color:#fff;
+  overflow:hidden;
+}
+
+.main-wrapper{
+  width:100%;
+  height:100%;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  position:relative;
+}
+
+.screen{
+  position:absolute;
+  width:100%;
+  height:100%;
+  display:none;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:20px;
+  animation:fadeIn .8s ease forwards;
+}
+.screen.active{display:flex;}
+
+@keyframes fadeIn{
+  from{opacity:0;transform:scale(.9)}
+  to{opacity:1;transform:scale(1)}
+}
+
+.heart-container{
+  width:110px;height:110px;
+  border-radius:50%;
+  background:rgba(255,20,147,.15);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 0 40px rgba(255,20,147,.4);
+  margin-bottom:35px;
+}
+.heart-icon{font-size:55px;color:#ff1493;}
+
+h1{font-size:2.2rem;line-height:1.3;margin-bottom:15px;}
+.highlight{color:#ff4b91;}
+p{color:#aaa;font-size:1.1rem;margin-bottom:40px;}
+
+.btn{
+  background:linear-gradient(45deg,#ff4b91,#ff1493);
+  border:none;
+  padding:16px 48px;
+  border-radius:50px;
+  color:#fff;
+  font-size:1.15rem;
+  font-weight:bold;
+  cursor:pointer;
+  box-shadow:0 15px 30px rgba(255,20,147,.4);
+}
+.btn:active{transform:scale(.9);}
+
+#lyrics-container{
+  min-height:120px;
+  font-size:1.8rem;
+  font-weight:bold;
+  text-shadow:0 0 15px rgba(255,75,145,.8);
+}
+
+.pulse-heart{animation:pulse 1.2s infinite;}
+@keyframes pulse{
+  0%{transform:scale(1)}
+  50%{transform:scale(1.15)}
+  100%{transform:scale(1)}
+}
+
+.bg-dots{
+  position:absolute;inset:0;
+  background-image:radial-gradient(circle,rgba(255,255,255,.1) 1px,transparent 1px);
+  background-size:40px 40px;
+  z-index:-1;
+}
+</style>
+</head>
+
+<body>
+
+<div class="bg-dots"></div>
+
+<div class="main-wrapper">
+
+<!-- SCREEN 1 -->
+<div id="screen1" class="screen active">
+  <div class="heart-container"><span class="heart-icon">❤️</span></div>
+  <h1>I want to<br>say <span class="highlight">something</span><br>to you</h1>
+  <p>Just listen for a moment 🤍</p>
+  <button class="btn" onclick="showNext(2)">Open it ❤️</button>
+</div>
+
+<!-- SCREEN 2 -->
+<div id="screen2" class="screen">
+  <div class="heart-container"><span class="heart-icon">❤️</span></div>
+  <h1>Will you do me<br>a favor,<br><span class="highlight">please?</span></h1>
+  <button class="btn" onclick="startSong()">Show me ❤️</button>
+</div>
+
+<!-- SCREEN 3 -->
+<div id="screen3" class="screen">
+  <div id="lyrics-heart" class="heart-container">
+    <span class="heart-icon">❤️</span>
+  </div>
+  <div id="lyrics-container"></div>
+</div>
+
+</div>
+
+<!-- AUDIO -->
+<audio id="bgMusic">
+  <source src="auido/zara.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+function showNext(n){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen'+n).classList.add('active');
+}
+
+const lyrics = [
+  { time: 0,  text: "Zara pass tu aa mere" },
+  { time: 4,  text: "Dheere se chhu ja mujhe" },
+  { time: 8,  text: "Ho jau tere pyaar mai" },
+  { time: 11, text: "Baahon mai bhar le mujhe" },
+  { time: 15, text: "Ooooo...." },
+  { time: 19, text: "Tere liye jhoomu deewana banke tere liye" },
+  { time: 24, text: "Vaada hai mera, main hun tere liye" },
+  { time: 28, text: "Hona tu kabhi judaaaaa....❤️" }
+];
+
+let lastIndex = -1;
+let typingInterval;
+
+function typeText(text, element){
+  clearInterval(typingInterval);
+  element.innerHTML = "";
+  let i = 0;
+  typingInterval = setInterval(()=>{
+    if(i < text.length){
+      element.innerHTML += text.charAt(i);
+      i++;
+    }else{
+      clearInterval(typingInterval);
+    }
+  }, 50); // typing speed
+}
+
+function startSong(){
+  showNext(3);
+
+  const audio = document.getElementById("bgMusic");
+  const heart = document.getElementById("lyrics-heart");
+  const textEl = document.getElementById("lyrics-container");
+
+  heart.classList.add("pulse-heart");
+  audio.currentTime = 0;
+  audio.play().catch(e => console.log("Audio play blocked by browser, click to allow"));
+
+  audio.addEventListener("timeupdate",()=>{ 
+    const t = audio.currentTime;
+    for(let i=0;i<lyrics.length;i++){
+      if(t >= lyrics[i].time && (!lyrics[i+1] || t < lyrics[i+1].time)){
+        if(lastIndex !== i){
+          lastIndex = i;
+          typeText(lyrics[i].text, textEl);
+        }
+        break;
+      }
+    }
+  });
+}
+</script>
+
+</body>
+</html>
